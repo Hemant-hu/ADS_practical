@@ -1,0 +1,129 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int bookID;
+    struct Node *left, *right;
+};
+
+// Create a new node
+struct Node* createNode(int id) {
+    struct Node* newNode = (struct Node*)malloc(sizeof(struct Node));
+    newNode->bookID = id;
+    newNode->left = newNode->right = NULL;
+    return newNode;
+}
+
+// Insert a new book
+struct Node* insert(struct Node* root, int id) {
+    if (root == NULL)
+        return createNode(id);
+
+    if (id < root->bookID)
+        root->left = insert(root->left, id);
+    else if (id > root->bookID)
+        root->right = insert(root->right, id);
+
+    return root;
+}
+
+// Search for a book
+struct Node* search(struct Node* root, int id) {
+    if (root == NULL || root->bookID == id)
+        return root;
+
+    if (id < root->bookID)
+        return search(root->left, id);
+
+    return search(root->right, id);
+}
+
+// Find minimum node
+struct Node* findMin(struct Node* root) {
+    while (root->left != NULL)
+        root = root->left;
+    return root;
+}
+
+// Delete a book
+struct Node* deleteNode(struct Node* root, int id) {
+    if (root == NULL)
+        return root;
+
+    if (id < root->bookID)
+        root->left = deleteNode(root->left, id);
+    else if (id > root->bookID)
+        root->right = deleteNode(root->right, id);
+    else {
+        if (root->left == NULL) {
+            struct Node* temp = root->right;
+            free(root);
+            return temp;
+        }
+        else if (root->right == NULL) {
+            struct Node* temp = root->left;
+            free(root);
+            return temp;
+        }
+
+        struct Node* temp = findMin(root->right);
+        root->bookID = temp->bookID;
+        root->right = deleteNode(root->right, temp->bookID);
+    }
+    return root;
+}
+
+// Inorder traversal (sorted order)
+void inorder(struct Node* root) {
+    if (root != NULL) {
+        inorder(root->left);
+        printf("%d ", root->bookID);
+        inorder(root->right);
+    }
+}
+
+// Range search
+void rangeSearch(struct Node* root, int low, int high) {
+    if (root == NULL)
+        return;
+
+    if (low < root->bookID)
+        rangeSearch(root->left, low, high);
+
+    if (low <= root->bookID && root->bookID <= high)
+        printf("%d ", root->bookID);
+
+    if (high > root->bookID)
+        rangeSearch(root->right, low, high);
+}
+
+int main() {
+    struct Node* root = NULL;
+
+    root = insert(root, 50);
+    insert(root, 30);
+    insert(root, 70);
+    insert(root, 20);
+    insert(root, 40);
+    insert(root, 60);
+    insert(root, 80);
+
+    printf("Books in sorted order:\n");
+    inorder(root);
+
+    int id = 40;
+    if (search(root, id))
+        printf("\nBook ID %d found\n", id);
+    else
+        printf("\nBook ID %d not found\n", id);
+
+    root = deleteNode(root, 30);
+
+    printf("\nAfter deleting Book ID 30:\n");
+    inorder(root);
+
+    printf("\nBooks with ID between 40 and 80:\n");
+    rangeSearch(root, 40, 80);
+
+    return 0;
+}
